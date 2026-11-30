@@ -64,7 +64,20 @@ function openProduct(id:string){uni.navigateTo({url:`/pages-sub/products/detail?
 onShow(()=>load(true))
 </script>
 
+<style scoped>
+.tool-entry { display: flex; align-items: center; justify-content: space-between; min-height: max(88rpx, 44px); margin: 20rpx 26rpx; padding: 24rpx; border-radius: 24rpx; background: #fff; color: #173d34; }
+.tool-entry--pressed { background: #e7f1ed; }
+.tool-title, .tool-description { display: block; line-height: 1.5; }
+.tool-title { font-size: 32rpx; font-weight: 650; }
+.tool-description { color: #52635b; font-size: 26rpx; }
+.tool-arrow { color: #91601f; font-size: 44rpx; }
+</style>
+
 <template><view class="page"><DemoModeBadge/><PrimaryPageIntro kicker="WINDOW COLLECTION" title="门窗产品" lead="按空间与使用需求，找到适合你的门窗方案" />
+  <navigator class="tool-entry" url="/pages-sub/glass/index" hover-class="tool-entry--pressed">
+    <view><text class="tool-title">玻璃配置</text><text class="tool-description">按尺寸推荐配置，估算玻璃自重</text></view>
+    <text class="tool-arrow" aria-hidden="true">›</text>
+  </navigator>
   <scroll-view scroll-x class="categories"><view class="category-row"><button v-for="(item,index) in categories" :key="item.label" :class="{active:active===index}" @click="selectCategory(index)">{{item.label}}</button></view></scroll-view>
   <ContentState v-if="status!=='ready'" :status="status" :message="status==='empty'?'暂无已发布产品':message" @retry="load(true)"/>
   <view v-else class="grid"><button v-for="product in products" :key="product._id" class="card" @click="openProduct(product._id)"><image :src="productImage(product)" mode="aspectFill" @error="failImage(product._id)"/><view class="body"><view class="product-topline"><text class="product-category">{{ categoryLabels[product.category] }}</text><text class="price-note">价格需咨询</text></view><text class="name">{{product.name}}</text><text class="summary">{{product.summary}}</text><view class="card-more">查看详情 <text>›</text></view></view></button><button v-if="hasMore" class="load-more" :disabled="loadingMore" @click="more">{{loadingMore?'加载中…':'加载更多'}}</button><text v-else class="end">— 已展示全部产品 —</text></view>
