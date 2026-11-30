@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5597">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="中空玻璃厚度选用">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F5597'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white'%3E%E7%8E%BB%3C/text%3E%3C/svg%3E">
+<title>中空玻璃厚度选用工具 · 佳成表</title>
+<style>
+  :root{
+    --ink:#1f2d3d; --ink2:#5b6b7d; --ink3:#8794a5;
+    --line:#e4e9f0; --bg:#f4f6fa; --card:#ffffff;
+    --brand:#2F5597; --brand2:#4472C4; --brand-soft:#eaf0fa;
+    --warn:#b42318; --warn-bg:#fef3f2;
+    --ok:#067647; --ok-bg:#ecfdf3;
+    --input:#fff8e6; --input-line:#e8c96a;
+    --r:14px; --shadow:0 1px 2px rgba(16,24,40,.05), 0 6px 20px rgba(16,24,40,.07);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:22px 16px 56px}
+
+  /* ---------- 头部 ---------- */
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .logo{
+    width:44px;height:44px;border-radius:12px;flex:0 0 44px;
+    background:linear-gradient(135deg,#3a67b0,#2F5597);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:700;letter-spacing:1px;
+    box-shadow:0 4px 12px rgba(47,85,151,.28);
+  }
+  .head h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.3px}
+  .head p{margin:1px 0 0;font-size:12.5px;color:var(--ink3)}
+
+  /* ---------- 卡片 ---------- */
+  .card{
+    background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+    border:1px solid var(--line);padding:16px;margin-bottom:14px;
+  }
+  .card-h{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+  .card-h .dot{width:4px;height:15px;border-radius:2px;background:var(--brand2)}
+  .card-h h2{margin:0;font-size:14px;font-weight:700;color:var(--brand)}
+  .card-h span{font-size:12px;color:var(--ink3);font-weight:400}
+
+  /* ---------- 输入 ---------- */
+  .inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{position:relative}
+  .field label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:6px;font-weight:600}
+  .field .unit{position:absolute;right:12px;bottom:9px;font-size:13px;color:var(--ink3);pointer-events:none}
+  .field input{
+    width:100%;padding:10px 34px 10px 12px;border-radius:11px;
+    border:1.5px solid var(--input-line);background:var(--input);
+    font-size:24px;font-weight:700;color:var(--ink);text-align:center;
+    font-variant-numeric:tabular-nums;outline:none;transition:.15s;
+    -moz-appearance:textfield;
+  }
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .field input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(68,114,196,.15)}
+  .field input::placeholder{color:#c4cdd9;font-weight:500;font-size:20px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .chip{
+    border:1px solid var(--line);background:#fbfcfe;color:var(--ink2);
+    font-size:12.5px;padding:5px 11px;border-radius:20px;cursor:pointer;
+    transition:.15s;font-family:inherit;
+  }
+  .chip:hover{border-color:var(--brand2);color:var(--brand);background:var(--brand-soft)}
+  .chips .lbl{font-size:12px;color:var(--ink3);align-self:center;margin-right:2px}
+
+  /* ---------- 推荐结果 ---------- */
+  .hero{
+    border-radius:var(--r);padding:20px 18px;color:#fff;
+    box-shadow:0 8px 24px rgba(47,85,151,.24);margin-bottom:14px;
+    position:relative;overflow:hidden;background:#2F5597;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;
+    border-radius:50%;background:rgba(255,255,255,.10);z-index:0;
+  }
+  .hero > *{position:relative;z-index:1}
+  .hero .k{font-size:12.5px;opacity:.82;letter-spacing:.5px}
+  .hero .v{font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1.25;margin:4px 0 8px;word-break:break-all}
+  .hero .pill{
+    display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);
+  }
+  .hero .empty{font-size:17px;font-weight:600;opacity:.9}
+
+  /* ---------- 明细 ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
+  .cell{background:#fff;padding:10px 12px}
+  .cell .k{font-size:11.5px;color:var(--ink3);margin-bottom:2px}
+  .cell .v{font-size:14.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .cell .v small{font-size:11.5px;font-weight:600;color:var(--ink3);margin-left:2px}
+  .cell.wide{grid-column:1 / -1}
+  .v.ok{color:var(--ok)} .v.bad{color:var(--warn)}
+  .v.mute{color:var(--ink3);font-weight:600}
+
+  .note{
+    margin-top:12px;padding:10px 12px;border-radius:10px;background:#f7f9fc;
+    border:1px dashed var(--line);font-size:12.5px;color:var(--ink2);line-height:1.65;
+  }
+  .note b{color:var(--brand)}
+
+  .alerts{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .alert{display:flex;gap:8px;padding:9px 12px;border-radius:10px;font-size:12.5px;line-height:1.5}
+  .alert.w{background:var(--warn-bg);color:var(--warn)}
+  .alert.g{background:var(--ok-bg);color:var(--ok)}
+  .alert i{font-style:normal;flex:0 0 auto;font-weight:700}
+
+  /* ---------- 结论条 ---------- */
+  .concl{
+    display:flex;align-items:center;gap:10px;background:#fbfcfe;
+    border:1px solid var(--line);border-radius:12px;padding:12px;
+  }
+  .concl p{margin:0;flex:1;font-size:13px;color:var(--ink);line-height:1.6}
+  .concl p.mute{color:var(--ink3)}
+  .btn{
+    flex:0 0 auto;border:1px solid var(--brand2);background:var(--brand2);color:#fff;
+    font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;
+    border-radius:9px;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:var(--brand);border-color:var(--brand)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;color:var(--brand);border-color:#cdd9ec}
+  .btn.ghost:hover{background:var(--brand-soft)}
+
+  /* ---------- 规则表 ---------- */
+  details.rules{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  details.rules summary{
+    cursor:pointer;padding:14px 16px;font-size:13.5px;font-weight:700;color:var(--brand);
+    list-style:none;display:flex;align-items:center;gap:8px;
+  }
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary .arw{
+    margin-left:auto;font-size:11px;color:var(--ink3);transition:transform .2s;
+  }
+  details.rules[open] summary .arw{transform:rotate(90deg)}
+  .tbl-wrap{overflow-x:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;font-size:12.5px}
+  .grid-tbl{min-width:2100px;width:100%}
+  th,td{padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#f7f9fc;color:var(--ink2);font-weight:700;font-size:11.5px}
+  td:first-child,th:first-child{text-align:left;padding-left:14px}
+  .grid-tbl th:first-child,.grid-tbl td:first-child{position:sticky;left:0;z-index:2;background:#fff}
+  .grid-tbl th:first-child{background:#f7f9fc}
+  .grid-tbl td{font-variant-numeric:tabular-nums;font-size:11px;color:rgba(31,45,61,.78)}
+  .grid-tbl tr.hit td{outline:2px solid #1f2d3d;outline-offset:-2px}
+  .grid-tbl tr.hit td:first-child{font-weight:800;color:#1f2d3d}
+  .grid-tbl td.hit{outline:3px solid #111;outline-offset:-3px;font-weight:800;color:#111;z-index:1}
+  .tbl-foot{padding:11px 16px;font-size:11.5px;color:var(--ink3);line-height:1.7;border-top:1px solid var(--line)}
+  .legend{display:flex;flex-wrap:wrap;gap:9px;padding:10px 16px;border-top:1px solid var(--line);background:#fbfcfe}
+  .legend span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2)}
+  .legend i{width:14px;height:14px;border-radius:3px;display:inline-block;font-style:normal}
+
+  .foot{margin-top:18px;font-size:11.5px;color:var(--ink3);line-height:1.7;text-align:center}
+  .concl-actions{display:flex;gap:8px;margin-top:10px}
+  .concl-actions .btn{flex:1 1 0;padding:9px 4px}
+
+  /* ---------- 打印 ---------- */
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .chips,.btn,details.rules summary .arw{display:none!important}
+    .card,.hero,details.rules{box-shadow:none;border:1px solid #ddd}
+    .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .concl p{font-size:12px}
+    .cell,.note,.alert,.grid-tbl td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  @media (max-width:420px){
+    .hero .v{font-size:26px}
+    .field input{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="logo">玻</div>
+    <div>
+      <h1>中空玻璃厚度选用工具</h1>
+      <p>佳成玻璃《中空玻璃厚度选用表》· 输入尺寸，即时查表</p>
+    </div>
+  </div>
+
+  <!-- 输入 -->
+  <div class="card">
+    <div class="card-h"><i class="dot"></i><h2>① 输入尺寸</h2><span>单位 mm，按上限就近取档</span></div>
+    <div class="inputs">
+      <div class="field">
+        <label for="w">玻璃宽度</label>
+        <input id="w" type="number" inputmode="numeric" min="1" step="1" placeholder="宽度" value="1500">
+        <span class="unit">mm</span>
+      </div>
+      <div class="field">
+        <label for="h">玻璃高度</label>
+        <input id="h" type="number" inputmode="numeric" min="1" step="1" placeholder="高度" value="2400">
+        <span class="unit">mm</span>
+      </div>
+    </div>
+    <div class="chips" id="chips">
+      <span class="lbl">常用：</span>
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="hero" id="hero">
+    <div class="k">推荐玻璃厚度</div>
+    <div class="v" id="heroV">—</div>
+    <div class="pill" id="heroType">等待输入</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><i class="dot"></i><h2>② 查表明细</h2></div>
+    <div class="grid">
+      <div class="cell"><div class="k">实际面积</div><div class="v" id="oArea">—<small>㎡</small></div></div>
+      <div class="cell"><div class="k">玻璃自重</div><div class="v" id="oWeight">—<small>kg</small></div></div>
+      <div class="cell"><div class="k">表中单元格面积</div><div class="v" id="oCellArea">—<small>㎡</small></div></div>
+      <div class="cell"><div class="k">玻璃片合计厚度</div><div class="v" id="oGlassT">—<small>mm</small></div></div>
+      <div class="cell"><div class="k">宽度取档</div><div class="v" id="oCol">—<small>mm</small></div></div>
+      <div class="cell"><div class="k">高度取档</div><div class="v" id="oRow">—<small>mm</small></div></div>
+      <div class="cell"><div class="k">厚度档位</div><div class="v" id="oTier">—</div></div>
+      <div class="cell"><div class="k">图例标注</div><div class="v" id="oMark" style="font-size:13px">—</div></div>
+      <div class="cell wide"><div class="k">配置建议</div><div class="v mute" id="oConfig" style="font-size:13px">—</div></div>
+      <div class="cell wide"><div class="k">自重构成</div><div class="v mute" id="oWeightD" style="font-size:13px;font-weight:600">—</div></div>
+      <div class="cell wide"><div class="k">升档边界</div><div class="v mute" id="oNext" style="font-size:13px">—</div></div>
+    </div>
+    <div class="alerts" id="alerts"></div>
+    <div class="note" id="note" style="display:none"></div>
+  </div>
+
+  <!-- 结论 -->
+  <div class="card">
+    <div class="card-h"><i class="dot"></i><h2>③ 结论</h2><span>可直接抄单</span></div>
+    <div class="concl">
+      <p id="concl" class="mute">请先填写玻璃宽度与高度</p>
+    </div>
+    <div class="concl-actions">
+      <button class="btn ghost" id="copy">复制</button>
+      <button class="btn ghost" id="print">打印</button>
+    </div>
+  </div>
+
+  <!-- 完整选配数据 -->
+  <details class="rules" id="rulesBox">
+    <summary>查看完整选配数据表（38 列 × 18 行） <span class="arw">▸</span></summary>
+    <div class="legend" id="legend"></div>
+    <div class="tbl-wrap">
+      <table class="grid-tbl" id="gridTable"></table>
+    </div>
+    <div class="tbl-foot">
+      表内数字为对应宽高组合的<b>面积（㎡）</b>，底色为推荐厚度档位。查表方式：宽度、高度分别向上就近取到表中节点（1200–4800 每 100 一档，末列为 4880；高度 1200–2800 每 100 一档，末行为 2850），再读取交叉格底色。<br>
+      自重按玻璃密度约 2.5 g/cm³ 估算（每 ㎡ 每 1mm 玻璃 = 2.5 kg），<b>只计玻璃片</b>：5/6/8/10mm 档按单片厚度计；12mm 档按图例 8+8（玻璃合计 16mm）、15mm 档按 10+10（合计 20mm）计；PVB 夹胶膜与中空空气层未计。<br>
+      原表说明：为规避中空玻璃使用中的风险及其他不合理的尺寸选配，结合当前实际使用情况作以下尺寸调整，供大家参考。其中 <b>10mm / 12mm / 15mm</b> 三个厚度，要尽量考虑楼层高度的变化，考虑抗风压等系数，谨慎选择。
+    </div>
+  </details>
+
+  <div class="foot">
+    数据源：佳成玻璃《中空玻璃厚度选用表》（SH-QBGT）<br>
+    参考模板：@WindoorsY 玻璃配置推荐工具<br>
+    本工具为选型辅助，不作为加工依据。量产前请由技术 / 工艺复核玻璃结构、强度与加工可行性。
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:rgba(31,45,61,.94);color:#fff;font-size:13px;padding:9px 18px;border-radius:22px;opacity:0;transition:.25s;pointer-events:none;z-index:99">已复制</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 佳成《中空玻璃厚度选用表》原始数据 ----------
+     列：宽度 1200,1300 ... 4800, 4880 （共 38 列）
+     行：高度 1200,1300 ... 2800, 2850 （共 18 行）
+     每个字符代表该交叉格的厚度档：
+       5=5mm  6=6mm  8=8mm  A=10mm  B=12mm  C=15mm
+     单元格数字 = 宽 × 高 ÷ 1,000,000（面积 ㎡），由程序按节点计算。
+  */
+  var COLS = [1200,1300,1400,1500,1600,1700,1800,1900,2000,2100,2200,2300,2400,2500,2600,2700,2800,2900,3000,3100,3200,3300,3400,3500,3600,3700,3800,3900,4000,4100,4200,4300,4400,4500,4600,4700,4800,4880];
+  var ROWS = [1200,1300,1400,1500,1600,1700,1800,1900,2000,2100,2200,2300,2400,2500,2600,2700,2800,2850];
+  var GRID = [
+    "5555555556666666888888888888AAAAABBBBB", // 1200
+    "55555555566666668888888888AAAAAABBBBBB", // 1300
+    "5555555556666688888888888AAAAAABBBBBBB", // 1400
+    "55555666666666888888888AAAAAAABBBBBBBB", // 1500
+    "5555666666666888888888AAAAAAABBBBBBBBB", // 1600
+    "555666666668888888888AAAAAAAABBBBBBBBB", // 1700
+    "5556666666888888888AAAAAAAABBBBBBBBBBB", // 1800
+    "5556666688888888AAAAAAAABBBBBBBBBBBBBB", // 1900
+    "555666688888888AAAAAAAABBBBBBBBBBBBCCC", // 2000
+    "666666888888888AAAAAAABBBBBBBBBBBBCCCC", // 2100
+    "66666888888888AAAAAAAABBBBBBBBBBBCCCCC", // 2200
+    "6666688888888AAAAAABBBBBBBBBBBBBCCCCCC", // 2300
+    "66688888888AAAAAAABBBBBBBBBBBBCCCCCCCC", // 2400
+    "66688888888AAAAAABBBBBBBBBBBBCCCCCCCCC", // 2500
+    "668888888AAAAAAAABBBBBBBBBBBCCCCCCCCCC", // 2600
+    "6688888AAAAAAAAAABBBBBBBBBCCCCCCCCCCCC", // 2700
+    "888888AAAAAAABBBBBBBBBBBCCCCCCCCCCCCCC", // 2800
+    "88888AAAAAAAABBBBBBBBBBBCCCCCCCCCCCCCC"  // 2850
+  ];
+
+  var TIERS = {
+    "5":{label:"5mm",  color:"#6da350", fg:"#14210d", mark:"5mm",   config:"5mm 钢化单片",              gt:5,  gparts:"5",   caut:false},
+    "6":{label:"6mm",  color:"#e4dc3e", fg:"#24210a", mark:"6mm",   config:"6mm 钢化单片",              gt:6,  gparts:"6",   caut:false},
+    "8":{label:"8mm",  color:"#5e91c0", fg:"#ffffff", mark:"8mm",   config:"8mm 钢化单片",              gt:8,  gparts:"8",   caut:false},
+    "A":{label:"10mm", color:"#dc321e", fg:"#ffe8e4", mark:"10mm",  config:"10mm 钢化单片（高层 / 抗风压需复核）", gt:10, gparts:"10", caut:true},
+    "B":{label:"12mm", color:"#65367a", fg:"#f5e9ff", mark:"12mm · 8+8",  config:"12mm 档，图例标注 8+8 夹胶组合（高层 / 抗风压需复核）", gt:16, gparts:"8+8", caut:true},
+    "C":{label:"15mm", color:"#ebb92d", fg:"#241a03", mark:"15mm · 10+10", config:"15mm 档，图例标注 10+10 夹胶组合（高层 / 抗风压需复核）", gt:20, gparts:"10+10", caut:true}
+  };
+  var RANK = {"5":0,"6":1,"8":2,"A":3,"B":4,"C":5};
+
+  var PRESETS = [[800,2200],[1200,2200],[1500,2200],[2000,2200],[2400,2200],[2800,2200]];
+
+  var el = function(id){ return document.getElementById(id); };
+  var $w = el("w"), $h = el("h");
+
+  function rnd(v,n){ var p=Math.pow(10,n); return Math.round((v*p).toPrecision(12))/p; }
+
+  /* 向上就近取档：返回第一个 >= v 的节点下标；超出返回 -1 */
+  function snap(v, arr){
+    for(var i=0;i<arr.length;i++) if(v <= arr[i]) return i;
+    return -1;
+  }
+
+  /* ---------- 核心：二维查表 ---------- */
+  function lookup(w,h){
+    if(!w || !h || w<=0 || h<=0) return null;
+    var ci = snap(w, COLS), ri = snap(h, ROWS);
+    var overW = (ci < 0), overH = (ri < 0);
+    if(overW) ci = COLS.length - 1;
+    if(overH) ri = ROWS.length - 1;
+    var code = GRID[ri].charAt(ci);
+    var tier = TIERS[code];
+    var col = COLS[ci], row = ROWS[ri];
+    var area = rnd(w*h/1000000,3);
+
+    /* 玻璃自重：约 2.5 g/cm³，即每 ㎡ 每 1mm 玻璃 = 2.5 kg。
+       只计玻璃片厚度，PVB 夹胶膜与中空空气层不计入。 */
+    var weight = rnd(area * tier.gt * 2.5, 2);
+    var weightDesc = (tier.gparts.indexOf("+") >= 0)
+      ? "玻璃 " + tier.gparts + " mm（玻璃合计 " + tier.gt + " mm）× 面积 " + area.toFixed(3) +
+        " ㎡ × 2.5 kg/(㎡·mm) ≈ " + weight.toFixed(1) + " kg；PVB 夹胶膜与中空层未计。"
+      : "玻璃 " + tier.gt + " mm × 面积 " + area.toFixed(3) +
+        " ㎡ × 2.5 kg/(㎡·mm) ≈ " + weight.toFixed(1) + " kg；中空层未计。";
+
+    /* 升档边界：同高下向右找更厚档，否则同宽下向下找 */
+    var next = null, rk = RANK[code], i, j;
+    for(i=ci+1;i<COLS.length;i++){
+      if(RANK[GRID[ri].charAt(i)] > rk){
+        next = {dir:"宽度", val:COLS[i], tier:TIERS[GRID[ri].charAt(i)].label}; break;
+      }
+    }
+    if(!next){
+      for(j=ri+1;j<ROWS.length;j++){
+        if(RANK[GRID[j].charAt(ci)] > rk){
+          next = {dir:"高度", val:ROWS[j], tier:TIERS[GRID[j].charAt(ci)].label}; break;
+        }
+      }
+    }
+
+    return {
+      w:w, h:h, ci:ci, ri:ri, col:col, row:row, code:code, tier:tier,
+      area:area, cellArea:rnd(col*row/1000000,2),
+      weight:weight, weightDesc:weightDesc,
+      overW:overW, overH:overH, next:next
+    };
+  }
+
+  /* ---------- 渲染 ---------- */
+  function setV(id, html, cls){
+    var n = el(id);
+    n.innerHTML = html;
+    n.className = "v" + (cls ? " " + cls : "");
+  }
+
+  function render(){
+    var w = parseFloat($w.value), h = parseFloat($h.value);
+    var r = lookup(w,h);
+    var rows = el("gridTable").querySelectorAll("tbody tr");
+    var i,j;
+    for(i=0;i<rows.length;i++){
+      rows[i].classList.remove("hit");
+      var tds = rows[i].querySelectorAll("td");
+      for(j=0;j<tds.length;j++) tds[j].classList.remove("hit");
+    }
+
+    if(!r){
+      el("heroV").innerHTML = '<span class="empty">请输入宽度与高度</span>';
+      el("heroType").textContent = "等待输入";
+      el("hero").style.background = "#2F5597";
+      ["oArea","oWeight","oCellArea","oGlassT","oCol","oRow","oTier","oMark","oConfig","oWeightD","oNext"].forEach(function(id){ setV(id,"—","mute"); });
+      el("oTier").style.color = "";
+      el("alerts").innerHTML = "";
+      el("note").style.display = "none";
+      var c = el("concl");
+      c.textContent = "请先填写玻璃宽度与高度"; c.className = "mute";
+      return;
+    }
+
+    /* Hero */
+    el("heroV").textContent = r.tier.label;
+    el("heroType").textContent = r.tier.config;
+    el("hero").style.background = r.tier.color;
+
+    /* 明细 */
+    setV("oArea", r.area.toFixed(3) + "<small>㎡</small>");
+    setV("oWeight", r.weight.toFixed(1) + "<small>kg</small>");
+    setV("oCellArea", r.cellArea.toFixed(2) + "<small>㎡</small>");
+    setV("oGlassT", r.tier.gt + "<small>mm</small>");
+    setV("oCol", r.col + "<small>mm</small>");
+    setV("oRow", r.row + "<small>mm</small>");
+    setV("oTier", r.tier.label);
+    el("oTier").style.color = r.tier.color;
+    setV("oMark", r.tier.mark, "mute");
+    setV("oConfig", r.tier.config, "mute");
+    setV("oWeightD", r.weightDesc, "mute");
+    setV("oNext", r.next
+      ? (r.next.dir === "宽度" ? "宽度达到 " : "高度达到 ") + r.next.val + " mm 升至 " + r.next.tier
+      : "已为表内最高档，无升档", "mute");
+
+    /* 提示 */
+    var a = "";
+    if(r.overW || r.overH){
+      a += '<div class="alert w"><i>⚠</i><span>超出表格范围（宽 ≤ 4880mm，高 ≤ 2850mm），已按末列 / 末行给出参考值，请转技术专项评审。</span></div>';
+    }
+    if(r.tier.caut){
+      a += '<div class="alert w"><i>⚠</i><span>该厚度属原表提示的谨慎档位：需结合楼层高度变化与抗风压系数复核后选用。</span></div>';
+    }
+    if(!r.overW && !r.overH && !r.tier.caut){
+      a += '<div class="alert g"><i>✓</i><span>尺寸在表内，按向上就近取档得到推荐厚度。</span></div>';
+    }
+    el("alerts").innerHTML = a;
+
+    var note = el("note");
+    note.style.display = "block";
+    note.innerHTML = "取档说明：实际 " + r.w + "×" + r.h + "mm（" + r.area.toFixed(3) +
+      " ㎡），宽度向上取 <b>" + r.col + "mm</b>、高度向上取 <b>" + r.row + "mm</b>，" +
+      "对应表格单元格面积 <b>" + r.cellArea.toFixed(2) + " ㎡</b>，底色为 <b>" + r.tier.label + "</b>。";
+
+    /* 结论 */
+    var txt = "推荐中空玻璃厚度 " + r.tier.label + "（" + r.tier.mark + "）｜" +
+      r.w + "×" + r.h + "mm，实际面积 " + r.area.toFixed(3) + " ㎡，玻璃自重约 " +
+      r.weight.toFixed(1) + " kg，" +
+      "按宽 " + r.col + "mm × 高 " + r.row + "mm 查表（格内面积 " + r.cellArea.toFixed(2) + " ㎡）" +
+      (r.tier.caut ? "；该档需复核楼层高度与抗风压系数" : "");
+    var cc = el("concl");
+    cc.textContent = txt; cc.className = ""; cc.dataset.txt = txt;
+
+    /* 高亮矩阵中的行与单元格 */
+    if(rows[r.ri]){
+      rows[r.ri].classList.add("hit");
+      var tds = rows[r.ri].querySelectorAll("td");
+      if(tds[r.ci+1]) tds[r.ci+1].classList.add("hit");
+    }
+  }
+
+  /* ---------- 图例 ---------- */
+  function buildLegend(){
+    var html = "";
+    Object.keys(TIERS).forEach(function(k){
+      html += '<span><i style="background:' + TIERS[k].color + '"></i>' + TIERS[k].mark + '</span>';
+    });
+    el("legend").innerHTML = html;
+  }
+
+  /* ---------- 完整数据表 ---------- */
+  function buildGridTable(){
+    var html = "<thead><tr><th>高 \\ 宽</th>";
+    COLS.forEach(function(c){ html += "<th>" + c + "</th>"; });
+    html += "</tr></thead><tbody>";
+    for(var ri=0; ri<ROWS.length; ri++){
+      html += "<tr><td>" + ROWS[ri] + "</td>";
+      for(var ci=0; ci<COLS.length; ci++){
+        var code = GRID[ri].charAt(ci);
+        var bg = TIERS[code].color;
+        var area = rnd(COLS[ci]*ROWS[ri]/1000000, 2).toFixed(2);
+        html += '<td style="background:' + bg + ';color:' + TIERS[code].fg + '">' + area + "</td>";
+      }
+      html += "</tr>";
+    }
+    html += "</tbody>";
+    el("gridTable").innerHTML = html;
+  }
+
+  /* ---------- 常用尺寸 ---------- */
+  function buildChips(){
+    var box = el("chips");
+    PRESETS.forEach(function(p){
+      var b = document.createElement("button");
+      b.className = "chip"; b.type = "button";
+      b.textContent = p[0] + "×" + p[1];
+      b.addEventListener("click", function(){ $w.value = p[0]; $h.value = p[1]; render(); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- 复制 / 打印 ---------- */
+  function toast(msg){
+    var t = el("toast");
+    t.textContent = msg; t.style.opacity = "1"; t.style.transform = "translate(-50%,0)";
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function(){ t.style.opacity="0"; t.style.transform="translate(-50%,20px)"; }, 1600);
+  }
+  el("copy").addEventListener("click", function(){
+    var txt = el("concl").dataset.txt;
+    if(!txt){ toast("请先输入尺寸"); return; }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(txt).then(function(){ toast("已复制"); }, function(){ fallbackCopy(txt); });
+    }else{ fallbackCopy(txt); }
+  });
+  function fallbackCopy(txt){
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("已复制"); }
+    catch(e){ toast("复制失败，请长按选择"); }
+    document.body.removeChild(ta);
+  }
+  el("print").addEventListener("click", function(){ window.print(); });
+
+  /* ---------- 启动 ---------- */
+  buildLegend();
+  buildGridTable();
+  buildChips();
+  $w.addEventListener("input", render);
+  $h.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

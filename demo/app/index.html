@@ -258,9 +258,9 @@
       </table>
     </div>
     <div class="tbl-foot">
-      规则：长短边比 = 短边 ÷ 长边，≥ 0.9 视为正方形，按「正方形极限边长」取第一个覆盖得住的档；否则按面积取档，且高度 ≤ 2300 / &gt; 2300 使用两条曲线（高位板更严）。区间左开右闭，端点值归下一档；第 9 档为兜底档，超出需转技术专项评审。
+      规则：长短边比 = 短边 ÷ 长边，≥ 0.9 视为正方形。正方形先按面积取基础档，只有当面积达到该档面积上限的 <b id="nearPct">90%</b> 以上（即已接近长方形极限）时，才按「正方形极限边长」升档；否则维持面积档，不因方形而过早加厚。非正方形直接按面积取档，高度 ≤ 2300 / &gt; 2300 使用两条曲线（高位板更严）。区间左开右闭，端点值归下一档；第 9 档为兜底档，超出需转技术专项评审。
       厂内切割 / 磨边 / 钢化 / 4SG 中空最大 3300×7000mm，宽高不得同时大于 3300mm。<br>
-      自重按玻璃密度 2.5 g/cm³（每 ㎡ 每 mm 厚 = 2.5 kg）估算；夹胶中空仅计玻璃片，未计 PVB 夹胶膜与中空空气层。
+      自重按玻璃密度 2.5 g/cm³（每 ㎡ 每 mm 厚 = 2.5 kg）估算，<b>玻璃总厚为全部玻璃片之和</b>：单片档按双片（5+5、6+6…）计，夹胶中空档按夹胶两片 + 中空另一侧一片（如 8+8+12）计；PVB 夹胶膜与中空空气层未计。
     </div>
   </details>
 
@@ -279,22 +279,29 @@
 
   /* ---------- 分档数据（与《玻璃增配规范表》一致） ---------- */
   var CFG = [
-    {name:"5mm",                   side:1400, al:2.5, ah:2,    type:"单片钢化",    gt:5,  gparts:"5"},
-    {name:"6mm",                   side:1650, al:3.5, ah:3,    type:"单片钢化",    gt:6,  gparts:"6"},
-    {name:"8mm",                   side:1850, al:5,   ah:4,    type:"单片钢化",    gt:8,  gparts:"8"},
-    {name:"10mm",                  side:2200, al:6,   ah:5,    type:"单片钢化",    gt:10, gparts:"10"},
-    {name:"12mm",                  side:2400, al:10,  ah:7,    type:"单片钢化",    gt:12, gparts:"12"},
-    {name:"8+2.28+8+中空+12",       side:2750, al:12,  ah:9,    type:"夹胶中空",    gt:16, gparts:"8+8"},
-    {name:"10+2.28+10+中空+12",     side:3100, al:13,  ah:11,   type:"夹胶中空",    gt:20, gparts:"10+10"},
-    {name:"10+2.28+10+中空+15",     side:3250, al:15,  ah:14,   type:"夹胶中空",    gt:20, gparts:"10+10"},
-    {name:"12+2.28+12+中空+15",     side:Infinity, al:Infinity, ah:Infinity, type:"夹胶中空·兜底档", last:true, gt:24, gparts:"12+12"}
+    {name:"5mm",                   side:1400, al:2.5, ah:2,    type:"单片钢化",    gt:10, gparts:"5+5"},
+    {name:"6mm",                   side:1650, al:3.5, ah:3,    type:"单片钢化",    gt:12, gparts:"6+6"},
+    {name:"8mm",                   side:1850, al:5,   ah:4,    type:"单片钢化",    gt:16, gparts:"8+8"},
+    {name:"10mm",                  side:2200, al:7,   ah:6,    type:"单片钢化",    gt:20, gparts:"10+10"},
+    {name:"12mm",                  side:2400, al:10,  ah:8,    type:"单片钢化",    gt:24, gparts:"12+12"},
+    {name:"8+2.28+8+中空+12",       side:2750, al:12,  ah:10,   type:"夹胶中空",    gt:28, gparts:"8+8+12"},
+    {name:"10+2.28+10+中空+12",     side:3100, al:13,  ah:11,   type:"夹胶中空",    gt:32, gparts:"10+10+12"},
+    {name:"10+2.28+10+中空+15",     side:3250, al:15,  ah:14,   type:"夹胶中空",    gt:35, gparts:"10+10+15"},
+    {name:"12+2.28+12+中空+15",     side:Infinity, al:Infinity, ah:Infinity, type:"夹胶中空·兜底档", last:true, gt:39, gparts:"12+12+15"}
   ];
 
   /* 玻璃自重：玻璃密度约 2.5 g/cm³，即每 ㎡ 每 1mm 厚 = 2.5 kg。
-     仅计玻璃片厚度；PVB 夹胶膜(2.28mm)与中空空气层不计入。 */
+     gt 为该配置全部玻璃片的厚度之和：
+       单片档按双片中空计（5+5、6+6、8+8、10+10、12+12）；
+       夹胶中空档按夹胶两片 + 中空另一侧一片计（如 8+8+12）。
+     PVB 夹胶膜(2.28mm)与中空空气层不计入。 */
   var GLASS_KG_PER_MM_M2 = 2.5;
 
-  var PRESETS = [[800,1500],[1200,1500],[1500,1500],[1200,2400],[2000,2500],[2800,2600]];
+  /* 正方形升档阈值：面积须达到当前面积档上限的该比例，才允许按「正方形极限边长」升档。
+     低于该比例时，即使长短边比 ≥ 0.9 判定为正方形，也维持面积档，避免过早加厚。 */
+  var SQUARE_NEAR_RATIO = 0.9;
+
+  var PRESETS = [[800,2200],[1200,2200],[1500,2200],[2000,2200],[2400,2200],[2800,2200]];
 
   var el = function(id){ return document.getElementById(id); };
   var $w = el("w"), $h = el("h");
@@ -316,29 +323,39 @@
     var isSquare = (minS / maxS) >= 0.9;
     var highPlate = h > 2300;
 
-    /* 取档：第一个覆盖得住的档位 */
-    var idx = 0, i, cur;
+    /* ① 先按面积取基础档（长方形曲线）；正方形同样先走这一步 */
+    var col = highPlate ? "ah" : "al";
+    var areaIdx = 0, i;
     for(i = 0; i < CFG.length; i++){
-      cur = CFG[i];
-      if(isSquare){ if(cur.side >= maxS){ idx = i; break; } }
-      else if(highPlate){ if(cur.ah >= area){ idx = i; break; } }
-      else { if(cur.al >= area){ idx = i; break; } }
+      if(CFG[i][col] >= area){ areaIdx = i; break; }
     }
-    if(i === CFG.length) idx = CFG.length - 1;
+    if(i === CFG.length) areaIdx = CFG.length - 1;
+
+    /* ② 正方形修正：面积已接近本档长方形上限时，才按「正方形极限边长」升档；
+          否则维持面积档——不因方形而过早加厚。 */
+    var idx = areaIdx;
+    var baseHi = CFG[areaIdx][col];
+    var squareNear = (baseHi === Infinity) || (area >= baseHi * SQUARE_NEAR_RATIO);
+    if(isSquare && squareNear){
+      for(i = areaIdx; i < CFG.length; i++){
+        if(CFG[i].side >= maxS){ idx = i; break; }
+      }
+      if(i === CFG.length) idx = CFG.length - 1;
+    }
+    var useSquareRule = isSquare && squareNear;
 
     var cfg = CFG[idx];
     var lo, hi;
-    if(isSquare){
+    if(useSquareRule){
       lo = 0;
       hi = cfg.side;
     }else{
-      var col = highPlate ? "ah" : "al";
       hi = cfg[col];
       lo = (idx === 0) ? 0 : CFG[idx - 1][col];
     }
 
     var rangeTxt;
-    if(isSquare){
+    if(useSquareRule){
       rangeTxt = (cfg.side === Infinity) ? "表内无对应极限·按第9档兜底" : "边 ≤ " + cfg.side + " mm";
     }else{
       rangeTxt = (hi === Infinity) ? "> " + lo + " ㎡" : lo + " – " + hi + " ㎡";
@@ -346,7 +363,7 @@
 
     /* 本档余量 */
     var head;
-    if(isSquare){
+    if(useSquareRule){
       head = (cfg.side === Infinity) ? "已是兜底档"
            : ((cfg.side - maxS) <= 0 ? "已达本档上限，再大即升档" : "再大 " + (cfg.side - maxS) + " mm 升档");
     }else{
@@ -360,19 +377,28 @@
 
     /* 玻璃自重 */
     var weight = rnd(area * cfg.gt * GLASS_KG_PER_MM_M2, 2);
-    var weightDesc = (cfg.gparts.indexOf("+") >= 0)
-      ? "玻璃 " + cfg.gparts + " mm（合计 " + cfg.gt + " mm）× 面积 " + area.toFixed(3) +
-        " ㎡ × 2.5 kg/(㎡·mm) = " + weight.toFixed(1) + " kg；PVB 膜与中空层未计。"
-      : "玻璃 " + cfg.gt + " mm × 面积 " + area.toFixed(3) +
-        " ㎡ × 2.5 kg/(㎡·mm) = " + weight.toFixed(1) + " kg。";
+    var hasPVB = cfg.type.indexOf("夹胶") >= 0;
+    var weightDesc = "玻璃 " + cfg.gparts + " mm（玻璃合计 " + cfg.gt + " mm）× 面积 " + area.toFixed(3) +
+      " ㎡ × 2.5 kg/(㎡·mm) = " + weight.toFixed(1) + " kg；" +
+      (hasPVB ? "PVB 膜与中空层未计。" : "中空层未计。");
 
     return {
       w:w, h:h, area:area, ratio:ratio, isSquare:isSquare, highPlate:highPlate,
       maxS:maxS, minS:minS, idx:idx, cfg:cfg, lo:lo, hi:hi,
       weight:weight, weightDesc:weightDesc,
       rangeTxt:rangeTxt, head:head, limitOK:limitOK, temperOK:temperOK,
-      judgeTxt: isSquare ? "正方形极限尺寸" : (highPlate ? "长方形·面积区间(高>2300)" : "长方形·面积区间(高≤2300)"),
-      judgeShort: isSquare ? "正方形极限档位" : (highPlate ? "面积档位(高＞2300)" : "面积档位(高≤2300)"),
+      squareNear:squareNear, useSquareRule:useSquareRule, baseHi:baseHi,
+      nearPct:Math.round(SQUARE_NEAR_RATIO * 100),
+      judgeTxt: useSquareRule ? "正方形极限尺寸（面积已近上限）"
+              : (isSquare ? "正方形·面积未近上限，按面积档"
+                          : (highPlate ? "长方形·面积区间(高>2300)" : "长方形·面积区间(高≤2300)")),
+      judgeShort: useSquareRule ? "正方形极限档位"
+                : (isSquare ? "面积档位(正方形未近上限)" : (highPlate ? "面积档位(高＞2300)" : "面积档位(高≤2300)")),
+      judgeDetail: useSquareRule
+                ? "正方形且面积已达本档上限 " + Math.round(SQUARE_NEAR_RATIO*100) + "% 以上，按正方形极限列取值"
+                : (isSquare
+                    ? "虽为正方形，但面积未达本档上限 " + Math.round(SQUARE_NEAR_RATIO*100) + "%（" + area.toFixed(3) + " / " + (baseHi === Infinity ? "—" : baseHi) + " ㎡），按面积档取值"
+                    : (highPlate ? "高度>2300mm，按高位面积档位取值" : "高度≤2300mm，按面积档位取值")),
       shapeTxt: isSquare ? "正方形" : "长方形"
     };
   }
@@ -426,9 +452,7 @@
     setV("oMax", r.maxS + "<small>mm</small>");
     setV("oJudge", r.judgeTxt, "mute");
     setV("oRange", r.rangeTxt, "mute");
-    setV("oDesc", "长短边比 " + r.ratio.toFixed(2) + "，" +
-          (r.isSquare ? "按正方形极限列取值：" : (r.highPlate ? "高度>2300mm，按高位面积档位取值：" : "高度≤2300mm，按面积档位取值：")) +
-          r.rangeTxt + "。", "mute");
+    setV("oDesc", "长短边比 " + r.ratio.toFixed(2) + "，" + r.judgeDetail + "：" + r.rangeTxt + "。", "mute");
     setV("oLimit", r.limitOK ? "通过" : "超出 3300×7000", r.limitOK ? "ok" : "bad");
     setV("oTemper", r.temperOK ? "可钢化" : "宽高同时超限", r.temperOK ? "ok" : "bad");
 
@@ -531,6 +555,8 @@
   el("print").addEventListener("click", function(){ window.print(); });
 
   /* ---------- 启动 ---------- */
+  var npEl = el("nearPct");
+  if(npEl) npEl.textContent = Math.round(SQUARE_NEAR_RATIO * 100) + "%";
   buildTable();
   buildChips();
   $w.addEventListener("input", render);
